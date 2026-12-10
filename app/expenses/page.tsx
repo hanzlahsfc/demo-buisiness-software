@@ -76,9 +76,9 @@ export default function ExpensesPage() {
                   <tr>
                     <th>Number</th>
                     <th>Category</th>
-                    <th>Paid to</th>
-                    <th>Date</th>
-                    <th>Paid from</th>
+                    <th className="hide-sm">Paid to</th>
+                    <th className="hide-sm">Date</th>
+                    <th className="hide-sm">Paid from</th>
                     <th className="right">Amount</th>
                     <th />
                   </tr>
@@ -90,9 +90,9 @@ export default function ExpensesPage() {
                       <td>
                         <Badge tone="violet">{e.category}</Badge>
                       </td>
-                      <td className="truncate">{e.paidTo || "—"}</td>
-                      <td className="nowrap muted">{fmtDate(e.date)}</td>
-                      <td className="nowrap">{e.method === "bank" ? "Bank" : "Cash"}</td>
+                      <td className="truncate hide-sm">{e.paidTo || "—"}</td>
+                      <td className="nowrap muted hide-sm">{fmtDate(e.date)}</td>
+                      <td className="nowrap hide-sm">{e.method === "bank" ? "Bank" : "Cash"}</td>
                       <td className="right num strong">{rs(e.amount)}</td>
                       <td className="right">
                         <button

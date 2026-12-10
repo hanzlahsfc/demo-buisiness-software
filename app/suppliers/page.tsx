@@ -90,9 +90,9 @@ export default function SuppliersPage() {
               <thead>
                 <tr>
                   <th>Supplier</th>
-                  <th>Phone</th>
-                  <th>Credit</th>
-                  <th>Last bill</th>
+                  <th className="hide-sm">Phone</th>
+                  <th className="hide-sm">Credit</th>
+                  <th className="hide-sm">Last bill</th>
                   <th className="right">Payable</th>
                   <th>Ageing</th>
                   <th />
@@ -112,12 +112,12 @@ export default function SuppliersPage() {
                           </div>
                         </Link>
                       </td>
-                      <td className="nowrap muted">{party.phone}</td>
-                      <td className="nowrap">{party.creditDays} days</td>
-                      <td className="nowrap muted">{last ? fmtDate(last.date) : "—"}</td>
+                      <td className="nowrap muted hide-sm">{party.phone}</td>
+                      <td className="nowrap hide-sm">{party.creditDays} days</td>
+                      <td className="nowrap muted hide-sm">{last ? fmtDate(last.date) : "—"}</td>
                       <td className="right num strong">{rs(payable)}</td>
                       <td>{payable <= 0.5 ? <Badge tone="green">Clear</Badge> : oldest > 30 ? <Badge tone="red">{oldest}d</Badge> : <Badge tone="amber">{oldest}d</Badge>}</td>
-                      <td className="right">
+                      <td className="right hide-sm">
                         <Link href={`/suppliers/${party.id}`} className="btn sm">Ledger</Link>
                       </td>
                     </tr>

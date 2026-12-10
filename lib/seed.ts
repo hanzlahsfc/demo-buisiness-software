@@ -244,10 +244,10 @@ export function createSeed(): DB {
   for (let n = 0; n < 34; n++) {
     const date = addDays(today, -ri(0, 70));
     const category = pick(EXPENSE_CATEGORIES);
-    let amount = ri(1500, 18000);
-    if (category === "Salaries") amount = ri(35000, 62000);
-    if (category === "Rent") amount = 85000;
-    if (category === "Utilities") amount = ri(9000, 26000);
+    let amount = ri(1000, 9000);
+    if (category === "Salaries") amount = ri(26000, 38000);
+    if (category === "Rent") amount = 55000;
+    if (category === "Utilities") amount = ri(6000, 15000);
     expenses.push({
       id: `ex${n + 1}`,
       number: "",

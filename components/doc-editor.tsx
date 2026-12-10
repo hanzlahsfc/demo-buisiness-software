@@ -143,9 +143,9 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr)", gap: 14 }}>
         <Card>
           <div className="card-body">
-            <div className="field-row" style={{ gridTemplateColumns: "minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)" }}>
+            <div className="doc-head">
               <Field label={isSale ? "Customer" : "Supplier"}>
-                <div className="row">
+                <div className="row nowrap-row">
                   <select
                     className="select"
                     value={partyId}
@@ -225,26 +225,37 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
                       </option>
                     ))}
                   </select>
-                  <input
-                    className="input money-input"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={line.qty}
-                    onChange={(e) => updateLine(line.id, { qty: num(e.target.value) })}
-                  />
-                  <input
-                    className="input money-input"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={line.rate}
-                    onChange={(e) => updateLine(line.id, { rate: num(e.target.value) })}
-                  />
-                  <span className="doc-amount money">{rs(line.qty * line.rate)}</span>
+                  <label className="doc-cell">
+                    <span className="doc-cell-label">Qty</span>
+                    <input
+                      className="input money-input"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      inputMode="decimal"
+                      value={line.qty}
+                      onChange={(e) => updateLine(line.id, { qty: num(e.target.value) })}
+                    />
+                  </label>
+                  <label className="doc-cell">
+                    <span className="doc-cell-label">Rate</span>
+                    <input
+                      className="input money-input"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      inputMode="decimal"
+                      value={line.rate}
+                      onChange={(e) => updateLine(line.id, { rate: num(e.target.value) })}
+                    />
+                  </label>
+                  <div className="doc-cell">
+                    <span className="doc-cell-label">Amount</span>
+                    <span className="doc-amount money">{rs(line.qty * line.rate)}</span>
+                  </div>
                   <button
                     type="button"
-                    className="icon-btn"
+                    className="icon-btn doc-line-remove"
                     aria-label="Remove line"
                     onClick={() => removeLine(line.id)}
                     disabled={lines.length === 1}

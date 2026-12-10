@@ -106,9 +106,9 @@ export default function PurchasesPage() {
                   <th>Bill</th>
                   <th>Supplier</th>
                   <th>Date</th>
-                  <th className="right">Items</th>
+                  <th className="right hide-sm">Items</th>
                   <th className="right">Total</th>
-                  <th className="right">Paid</th>
+                  <th className="right hide-sm">Paid</th>
                   <th className="right">Balance</th>
                   <th>Status</th>
                 </tr>
@@ -129,9 +129,9 @@ export default function PurchasesPage() {
                       </div>
                     </td>
                     <td className="nowrap muted">{fmtDate(bill.date)}</td>
-                    <td className="right num">{bill.lines.length}</td>
+                    <td className="right num hide-sm">{bill.lines.length}</td>
                     <td className="right num strong">{rs(total)}</td>
-                    <td className="right num">{rs(bill.paid)}</td>
+                    <td className="right num hide-sm">{rs(bill.paid)}</td>
                     <td className="right num">{balance > 0 ? <span className="neg">{rs(balance)}</span> : <span className="muted">0</span>}</td>
                     <td>{balance > 0 ? <Badge tone="red">Payable</Badge> : <Badge tone="green">Paid</Badge>}</td>
                   </tr>

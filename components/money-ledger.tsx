@@ -89,9 +89,9 @@ export default function MoneyLedger({ direction }: { direction: "in" | "out" }) 
                 <tr>
                   <th>{isIn ? "Receipt" : "Payment"}</th>
                   <th>{isIn ? "Customer" : "Supplier"}</th>
-                  <th>Date</th>
-                  <th>Method</th>
-                  <th>Note</th>
+                  <th className="hide-sm">Date</th>
+                  <th className="hide-sm">Method</th>
+                  <th className="hide-sm">Note</th>
                   <th className="right">Amount</th>
                   <th />
                 </tr>
@@ -99,7 +99,7 @@ export default function MoneyLedger({ direction }: { direction: "in" | "out" }) 
               <tbody>
                 {rows.map(({ doc, party }) => (
                   <tr key={doc.id}>
-                    <td className="strong">{doc.number}</td>
+                    <td className="strong nowrap">{doc.number}</td>
                     <td>
                       <Link href={`/${isIn ? "customers" : "suppliers"}/${doc.partyId}`} className="row" style={{ color: "inherit" }}>
                         <Avatar name={party?.businessName || party?.name || "?"} tone={isIn ? "" : "blue"} />
@@ -109,9 +109,9 @@ export default function MoneyLedger({ direction }: { direction: "in" | "out" }) 
                         </div>
                       </Link>
                     </td>
-                    <td className="nowrap muted">{fmtDate(doc.date)}</td>
-                    <td><Badge tone={doc.method === "bank" ? "blue" : ""}>{doc.method === "bank" ? "Bank" : "Cash"}</Badge></td>
-                    <td className="truncate muted">{doc.note || "—"}</td>
+                    <td className="nowrap muted hide-sm">{fmtDate(doc.date)}</td>
+                    <td className="hide-sm"><Badge tone={doc.method === "bank" ? "blue" : ""}>{doc.method === "bank" ? "Bank" : "Cash"}</Badge></td>
+                    <td className="truncate muted hide-sm">{doc.note || "—"}</td>
                     <td className="right num strong">{rs(doc.amount)}</td>
                     <td className="right">
                       <button

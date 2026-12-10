@@ -136,13 +136,13 @@ export default function ItemsPage() {
               <thead>
                 <tr>
                   <th>Item</th>
-                  <th>Category</th>
+                  <th className="hide-sm">Category</th>
                   <th className="right">Stock</th>
-                  <th className="right">Avg cost</th>
-                  <th className="right">Value</th>
-                  <th className="right">Sale rate</th>
-                  <th className="right">Margin</th>
-                  <th>Status</th>
+                  <th className="right hide-sm">Avg cost</th>
+                  <th className="right hide-sm">Value</th>
+                  <th className="right hide-sm">Sale rate</th>
+                  <th className="right hide-sm">Margin</th>
+                  <th className="hide-sm">Status</th>
                   <th />
                 </tr>
               </thead>
@@ -157,15 +157,15 @@ export default function ItemsPage() {
                         </div>
                       </button>
                     </td>
-                    <td className="muted nowrap">{item.category}</td>
+                    <td className="muted nowrap hide-sm">{item.category}</td>
                     <td className="right num strong">
                       {qty} <span className="tiny muted">{item.unit}</span>
                     </td>
-                    <td className="right num">{rs(cost)}</td>
-                    <td className="right num strong">{rs(value)}</td>
-                    <td className="right num">{rs(item.saleRate)}</td>
-                    <td className="right num">{margin >= 0 ? <span className="pos">{rs(margin)}</span> : <span className="neg">{rs(margin)}</span>}</td>
-                    <td>{qty <= 0 ? <Badge tone="red">Out</Badge> : low ? <Badge tone="amber">Low</Badge> : <Badge tone="green">OK</Badge>}</td>
+                    <td className="right num hide-sm">{rs(cost)}</td>
+                    <td className="right num strong hide-sm">{rs(value)}</td>
+                    <td className="right num hide-sm">{rs(item.saleRate)}</td>
+                    <td className="right num hide-sm">{margin >= 0 ? <span className="pos">{rs(margin)}</span> : <span className="neg">{rs(margin)}</span>}</td>
+                    <td className="hide-sm">{qty <= 0 ? <Badge tone="red">Out</Badge> : low ? <Badge tone="amber">Low</Badge> : <Badge tone="green">OK</Badge>}</td>
                     <td className="right">
                       <Button size="sm" icon="edit" onClick={() => { setEditId(item.id); setFormOpen(true); }}>Edit</Button>
                     </td>

@@ -10,7 +10,7 @@ export const money = (n: number, opts: { decimals?: boolean; sign?: boolean } = 
 };
 
 export const rs = (n: number, opts: { decimals?: boolean } = {}) =>
-  `Rs ${money(n, opts)}`;
+  `${n < 0 ? "-" : ""}Rs ${money(Math.abs(n), opts)}`;
 
 export const compact = (n: number) => {
   const abs = Math.abs(n);

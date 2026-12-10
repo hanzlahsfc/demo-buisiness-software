@@ -134,6 +134,8 @@ export function PartyFormModal({
           <Field label="Phone">
             <input
               className="input"
+              type="tel"
+              inputMode="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="0300 1234567"
@@ -144,15 +146,16 @@ export function PartyFormModal({
           </Field>
         </div>
 
-        <Field label="Address" className="" >
-          <input
-            className="input"
-            style={{ marginTop: 12 }}
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            placeholder="Street, market, city"
-          />
-        </Field>
+        <div style={{ marginTop: 12 }}>
+          <Field label="Address">
+            <input
+              className="input"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="Street, market, city"
+            />
+          </Field>
+        </div>
 
         <div className="field-row" style={{ marginTop: 12 }}>
           <Field label="Credit days">
@@ -175,15 +178,16 @@ export function PartyFormModal({
           </Field>
         </div>
 
-        <Field label="Notes">
-          <textarea
-            className="textarea"
-            style={{ marginTop: 12 }}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Delivery instructions, tax status, anything useful"
-          />
-        </Field>
+        <div style={{ marginTop: 12 }}>
+          <Field label="Notes">
+            <textarea
+              className="textarea"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Delivery instructions, tax status, anything useful"
+            />
+          </Field>
+        </div>
 
         {error ? (
           <div style={{ marginTop: 12 }}>

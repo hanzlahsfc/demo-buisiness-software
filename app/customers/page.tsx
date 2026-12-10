@@ -118,9 +118,9 @@ export default function CustomersPage() {
               <thead>
                 <tr>
                   <th>Customer</th>
-                  <th>Phone</th>
-                  <th>Credit</th>
-                  <th>Last sale</th>
+                  <th className="hide-sm">Phone</th>
+                  <th className="hide-sm">Credit</th>
+                  <th className="hide-sm">Last sale</th>
                   <th className="right">Receivable</th>
                   <th>Ageing</th>
                   <th />
@@ -138,9 +138,9 @@ export default function CustomersPage() {
                         </div>
                       </Link>
                     </td>
-                    <td className="nowrap muted">{party.phone}</td>
-                    <td className="nowrap">{party.creditDays} days</td>
-                    <td className="nowrap muted">
+                    <td className="nowrap muted hide-sm">{party.phone}</td>
+                    <td className="nowrap hide-sm">{party.creditDays} days</td>
+                    <td className="nowrap muted hide-sm">
                       {db.sales.filter((s) => s.partyId === party.id).sort((a, b) => b.date.localeCompare(a.date))[0]
                         ? fmtDate(db.sales.filter((s) => s.partyId === party.id).sort((a, b) => b.date.localeCompare(a.date))[0].date)
                         : "—"}
@@ -155,7 +155,7 @@ export default function CustomersPage() {
                         <Badge tone="amber">{oldest}d</Badge>
                       )}
                     </td>
-                    <td className="right">
+                    <td className="right hide-sm">
                       <Link href={`/customers/${party.id}`} className="btn sm">Ledger</Link>
                     </td>
                   </tr>

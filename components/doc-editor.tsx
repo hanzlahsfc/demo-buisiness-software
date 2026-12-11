@@ -9,7 +9,10 @@ import { rs, todayISO } from "@/lib/format";
 import { Button, Card, CardHead, Field, Icon, Notice, PageHead } from "./ui";
 import { PartyFormModal, ItemFormModal } from "./forms";
 
-const num = (v: string) => (v.trim() === "" ? 0 : Number(v.replace(/,/g, "")) || 0);
+const num = (v: string) => {
+  const n = Number(v.replace(/,/g, ""));
+  return v.trim() === "" || !Number.isFinite(n) ? 0 : n;
+};
 
 export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
   const router = useRouter();
@@ -56,7 +59,7 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
   const subtotal = round2(lines.reduce((s, l) => s + l.qty * l.rate, 0));
   const total = round2(subtotal - num(discount) + num(charges));
   const cost = round2(
-    lines.reduce((s, l) => s + l.qty * (derived.stocks.get(l.itemId)?.avgCost || l.rate), 0),
+    lines.reduce((s, l) => s + l.qty * (derived.stocks.get(l.itemId)?.avgCost ?? l.rate), 0),
   );
 
   const updateLine = (id: string, patch: Partial<DocLine>) =>
@@ -92,16 +95,36 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
     setLines((prev) => (prev.length === 1 ? prev : prev.filter((l) => l.id !== id)));
 
   const save = () => {
+    const fail = (message: string) => {
+      setError(message);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     if (!partyId) {
-      setError("Choose a party for this document.");
+      fail("Choose a party for this document.");
       return;
     }
     if (!lines.length) {
-      setError("Add at least one item.");
+      fail("Add at least one item.");
       return;
     }
     if (lines.some((l) => l.qty <= 0)) {
-      setError("Every line needs a quantity greater than zero.");
+      fail("Every line needs a quantity greater than zero.");
+      return;
+    }
+    if (lines.some((l) => l.rate < 0)) {
+      fail("Rates cannot be negative.");
+      return;
+    }
+    if (num(discount) < 0 || num(charges) < 0 || num(paid) < 0) {
+      fail("Discount, freight and payment amounts cannot be negative.");
+      return;
+    }
+    if (num(discount) > subtotal) {
+      fail("Discount cannot be more than the subtotal.");
+      return;
+    }
+    if (total <= 0) {
+      fail("The document total must be greater than zero. Check the rates and discount.");
       return;
     }
     const payload = {
@@ -139,6 +162,12 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
           </>
         }
       />
+
+      {error ? (
+        <div style={{ marginBottom: 14 }}>
+          <Notice tone="warn">{error}</Notice>
+        </div>
+      ) : null}
 
       <div className="grid" style={{ gridTemplateColumns: "minmax(0,1fr)", gap: 14 }}>
         <Card>
@@ -283,6 +312,7 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
                     className="input money-input"
                     type="number"
                     step="0.01"
+                    min="0"
                     value={paid}
                     onChange={(e) => setPaid(e.target.value)}
                   />
@@ -334,6 +364,7 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
                     className="input money-input"
                     type="number"
                     step="0.01"
+                    min="0"
                     value={discount}
                     onChange={(e) => setDiscount(e.target.value)}
                   />
@@ -343,6 +374,7 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
                     className="input money-input"
                     type="number"
                     step="0.01"
+                    min="0"
                     value={charges}
                     onChange={(e) => setCharges(e.target.value)}
                   />
@@ -362,11 +394,6 @@ export default function DocEditor({ kind }: { kind: "sale" | "purchase" }) {
                 <div className="stat-line">
                   <span>Gross margin</span>
                   <strong className={total - cost >= 0 ? "pos" : "neg"}>{rs(total - cost)}</strong>
-                </div>
-              ) : null}
-              {error ? (
-                <div style={{ marginTop: 10 }}>
-                  <Notice tone="warn">{error}</Notice>
                 </div>
               ) : null}
             </div>

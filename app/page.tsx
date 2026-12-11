@@ -110,7 +110,7 @@ export default function DashboardPage() {
           tone="red"
           foot={
             <>
-              <span className="badge amber dot">{rs(data.buckets.d30 + data.buckets.d60 + data.buckets.d90 + data.buckets.over)} over 30 days</span>
+              <span className="badge amber dot">{rs(data.buckets.d30 + data.buckets.d60 + data.buckets.d90 + data.buckets.over)} of invoices over 30 days</span>
             </>
           }
         />

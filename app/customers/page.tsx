@@ -35,7 +35,7 @@ export default function CustomersPage() {
         const lastSale = db.sales
           .filter((s) => s.partyId === party.id)
           .sort((a, b) => b.date.localeCompare(a.date))[0];
-        return { party, receivable, overdue: extra?.overdue ?? 0, oldest: extra?.oldest ?? 0, lastSale };
+        return { party, receivable, overdue: extra?.overdue ?? 0, oldest: extra?.oldest ?? 0, hasOpen: Boolean(extra), lastSale };
       });
 
     const q = query.trim().toLowerCase();
@@ -55,11 +55,11 @@ export default function CustomersPage() {
   const totals = useMemo(() => {
     const docs = openDocuments(db, "receivable");
     return {
-      receivable: docs.reduce((s, d) => s + d.amount, 0),
+      receivable: derived.totals.receivable,
       overdue: docs.filter((d) => d.days > 30).reduce((s, d) => s + d.amount, 0),
       count: db.parties.filter((p) => p.kind !== "supplier").length,
     };
-  }, [db]);
+  }, [db, derived.totals.receivable]);
 
   const active = rows.filter((r) => r.receivable > 0.5).length;
 
@@ -83,7 +83,7 @@ export default function CustomersPage() {
           <div className="tiny muted" style={{ marginTop: 3 }}>Across {active} accounts with balance</div>
         </Card>
         <Card pad>
-          <div className="kpi-label">Overdue over 30 days</div>
+          <div className="kpi-label">Overdue invoices (30+ days)</div>
           <div className="kpi-value" style={{ fontSize: 21 }}>{rs(totals.overdue)}</div>
           <div className="tiny muted" style={{ marginTop: 3 }}>Follow up on these first</div>
         </Card>
@@ -127,7 +127,7 @@ export default function CustomersPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ party, receivable, oldest }) => (
+                {rows.map(({ party, receivable, oldest, hasOpen }) => (
                   <tr key={party.id}>
                     <td>
                       <Link href={`/customers/${party.id}`} className="row" style={{ color: "inherit" }}>
@@ -149,6 +149,8 @@ export default function CustomersPage() {
                     <td>
                       {receivable <= 0.5 ? (
                         <Badge tone="green">Clear</Badge>
+                      ) : !hasOpen ? (
+                        <Badge tone="amber">Opening</Badge>
                       ) : oldest > 30 ? (
                         <Badge tone="red">{oldest}d overdue</Badge>
                       ) : (

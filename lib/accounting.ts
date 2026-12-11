@@ -62,9 +62,21 @@ export function itemStocks(db: DB): Map<string, ItemStock> {
   const purchased = new Map<string, number>();
   const purchasedValue = new Map<string, number>();
   for (const bill of db.purchases) {
+    const subtotal = round2(bill.lines.reduce((sum, line) => sum + line.qty * line.rate, 0));
+    const netTotal = round2(subtotal - (bill.discount || 0) + (bill.charges || 0));
+    const totalQty = bill.lines.reduce((sum, line) => sum + line.qty, 0);
+    // Landed cost: spread the bill's discount and freight over its lines so the
+    // stock value stays equal to the inventory account in the ledger.
+    const factor = subtotal > 0 ? netTotal / subtotal : 0;
     for (const line of bill.lines) {
       purchased.set(line.itemId, (purchased.get(line.itemId) || 0) + line.qty);
-      purchasedValue.set(line.itemId, (purchasedValue.get(line.itemId) || 0) + line.qty * line.rate);
+      const lineValue =
+        subtotal > 0
+          ? line.qty * line.rate * factor
+          : totalQty > 0
+            ? (line.qty / totalQty) * netTotal
+            : 0;
+      purchasedValue.set(line.itemId, (purchasedValue.get(line.itemId) || 0) + lineValue);
     }
   }
   const sold = new Map<string, number>();
@@ -85,7 +97,7 @@ export function itemStocks(db: DB): Map<string, ItemStock> {
     st.purchasedQty = pq;
     st.soldQty = sq;
     st.qty = round2(item.openingQty + pq - sq);
-    st.avgCost = round2(avg);
+    st.avgCost = avg;
     st.value = round2(st.qty * avg);
   }
   return map;
@@ -143,7 +155,7 @@ export function buildPostings(db: DB): Posting[] {
   for (const sale of db.sales) {
     const total = docTotal(sale);
     const cost = round2(
-      sale.lines.reduce((sum, l) => sum + l.qty * (stocks.get(l.itemId)?.avgCost || l.rate), 0),
+      sale.lines.reduce((sum, l) => sum + l.qty * (stocks.get(l.itemId)?.avgCost ?? l.rate), 0),
     );
     const party = db.parties.find((p) => p.id === sale.partyId);
     const partyName = party?.name || "Walk-in customer";
@@ -259,25 +271,31 @@ export function partyBalances(postings: Posting[]): Map<string, PartyBalance> {
   const map = new Map<string, PartyBalance>();
   for (const p of postings) {
     if (!p.partyId) continue;
+    if (p.account !== "receivable" && p.account !== "payable") continue;
     const row = map.get(p.partyId) || { receivable: 0, payable: 0 };
-    row.receivable += p.debit - p.credit;
+    if (p.account === "receivable") row.receivable += p.debit - p.credit;
+    else row.payable += p.debit - p.credit;
     map.set(p.partyId, row);
   }
   for (const [id, row] of map) {
-    const net = round2(row.receivable);
-    map.set(id, { receivable: Math.max(0, net), payable: Math.max(0, -net) });
+    map.set(id, {
+      receivable: round2(Math.max(0, row.receivable)),
+      payable: round2(Math.max(0, -row.payable)),
+    });
   }
   return map;
 }
 
 export function totals(db: DB, postings = buildPostings(db)) {
   const balances = new Map(accountBalances(postings).map((b) => [b.code, b.balance]));
+  const partyRows = partyBalances(postings);
   let receivable = 0;
   let payable = 0;
   for (const p of db.parties) {
-    const net = partyNet(postings, p.id);
-    if (net > 0) receivable += net;
-    else payable += -net;
+    const row = partyRows.get(p.id);
+    if (!row) continue;
+    receivable += row.receivable;
+    payable += row.payable;
   }
   return {
     cash: balances.get("cash") || 0,
@@ -461,7 +479,7 @@ export function purchaseTotal(bill: Purchase) {
 export function docMargin(db: DB, sale: Sale) {
   const stocks = itemStocks(db);
   const revenue = docTotal(sale);
-  const cost = round2(sale.lines.reduce((s, l) => s + l.qty * (stocks.get(l.itemId)?.avgCost || l.rate), 0));
+  const cost = round2(sale.lines.reduce((s, l) => s + l.qty * (stocks.get(l.itemId)?.avgCost ?? l.rate), 0));
   return { revenue, cost, margin: round2(revenue - cost) };
 }
 

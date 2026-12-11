@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
-import { rs } from "@/lib/format";
+import { rs, todayISO } from "@/lib/format";
 import { Button, Card, CardHead, Confirm, Field, Notice, PageHead } from "@/components/ui";
 
 export default function SettingsPage() {
@@ -38,9 +38,12 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `bismillah-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `bismillah-backup-${todayISO()}.json`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    // Revoking immediately can cancel the download before the browser reads the blob.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
 
   const importBackup = (file: File) => {

@@ -44,7 +44,7 @@ export default function ReportsPage() {
         const row = map.get(line.itemId) || { name: line.name, qty: 0, revenue: 0, cost: 0 };
         row.qty += line.qty;
         row.revenue += line.qty * line.rate;
-        row.cost += line.qty * (derived.stocks.get(line.itemId)?.avgCost || line.rate);
+        row.cost += line.qty * (derived.stocks.get(line.itemId)?.avgCost ?? line.rate);
         map.set(line.itemId, row);
       }
     }

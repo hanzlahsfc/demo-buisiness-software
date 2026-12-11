@@ -35,13 +35,13 @@ export default function PurchasesPage() {
   }, [db.purchases, partyById, query, filter]);
 
   const totals = useMemo(() => {
-    const month = db.purchases.filter((p) => p.date >= start);
+    const month = db.purchases.filter((p) => p.date >= start && p.date <= today);
     return {
       monthTotal: month.reduce((s, p) => s + docTotal(p), 0),
       outstanding: db.purchases.reduce((s, p) => s + Math.max(0, docTotal(p) - p.paid), 0),
       count: month.length,
     };
-  }, [db.purchases, start]);
+  }, [db.purchases, start, today]);
 
   return (
     <>
@@ -71,7 +71,7 @@ export default function PurchasesPage() {
         <Card pad>
           <div className="kpi-label">Unpaid to suppliers</div>
           <div className="kpi-value" style={{ fontSize: 21 }}>{rs(totals.outstanding)}</div>
-          <div className="tiny muted" style={{ marginTop: 3 }}>Accounts payable</div>
+          <div className="tiny muted" style={{ marginTop: 3 }}>Unpaid at bill level; payments post to the ledger</div>
         </Card>
         <Card pad>
           <div className="kpi-label">Suppliers</div>

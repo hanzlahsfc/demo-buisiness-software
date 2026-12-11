@@ -127,6 +127,16 @@ export default function AppShell({ children }: { children: ReactNode }) {
     setDrawer(false);
   }, [path]);
 
+  if (!ready) {
+    return (
+      <div className="boot-screen">
+        <span className="brand-mark">BG</span>
+        <div className="boot-title">Business Suite</div>
+        <div className="boot-text">Loading your workspace…</div>
+      </div>
+    );
+  }
+
   return (
     <div className="shell">
       <aside className="sidebar">

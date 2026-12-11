@@ -21,7 +21,10 @@ export const compact = (n: number) => {
   return `${sign}${Math.round(abs)}`;
 };
 
-export const todayISO = () => new Date().toISOString().slice(0, 10);
+const localISO = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+export const todayISO = () => localISO(new Date());
 
 export const fmtDate = (iso: string, style: "short" | "long" = "short") => {
   if (!iso) return "";
@@ -40,9 +43,10 @@ export const daysBetween = (a: string, b: string) => {
 };
 
 export const addDays = (iso: string, days: number) => {
-  const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  const d = new Date(year, month - 1, day);
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return localISO(d);
 };
 
 export const monthStart = (iso = todayISO()) => `${iso.slice(0, 7)}-01`;

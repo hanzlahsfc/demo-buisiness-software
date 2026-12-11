@@ -7,7 +7,10 @@ import { Button, Field, Modal, Notice } from "./ui";
 import { rs, todayISO } from "@/lib/format";
 import { round2 } from "@/lib/accounting";
 
-const num = (v: string) => (v.trim() === "" ? 0 : Number(v.replace(/,/g, "")) || 0);
+const num = (v: string) => {
+  const n = Number(v.replace(/,/g, ""));
+  return v.trim() === "" || !Number.isFinite(n) ? 0 : n;
+};
 
 /* ------------------------------------------------------------------ */
 /* party form                                                          */
@@ -258,7 +261,7 @@ export function ItemFormModal({
       purchaseRate: num(purchaseRate),
       saleRate: num(saleRate),
       openingQty: num(openingQty),
-      openingCost: num(openingCost) || num(purchaseRate),
+      openingCost: num(openingCost),
       reorderLevel: num(reorderLevel),
     };
     if (item) {
@@ -480,7 +483,17 @@ export function PaymentFormModal({
         }}
       >
         <Field label={direction === "in" ? "Customer" : "Supplier"}>
-          <select className="select" value={partyId} onChange={(e) => setPartyId(e.target.value)}>
+          <select
+            className="select"
+            value={partyId}
+            onChange={(e) => {
+              const id = e.target.value;
+              setPartyId(id);
+              const row = id ? derived.balances.get(id) : undefined;
+              const nextDue = direction === "in" ? row?.receivable ?? 0 : row?.payable ?? 0;
+              setAmount(nextDue > 0 ? String(Math.round(nextDue)) : "");
+            }}
+          >
             {parties.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.businessName || p.name}
@@ -500,6 +513,7 @@ export function PaymentFormModal({
               className="input money-input"
               type="number"
               step="0.01"
+              min="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               autoFocus
@@ -624,6 +638,7 @@ export function ExpenseFormModal({ open, onClose }: { open: boolean; onClose: ()
               className="input money-input"
               type="number"
               step="0.01"
+              min="0"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               autoFocus

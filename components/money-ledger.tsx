@@ -28,7 +28,8 @@ export default function MoneyLedger({ direction }: { direction: "in" | "out" }) 
 
   const totals = useMemo(() => {
     const start = monthStart(todayISO());
-    const month = source.filter((d) => d.date >= start).reduce((s, d) => s + d.amount, 0);
+    const today = todayISO();
+    const month = source.filter((d) => d.date >= start && d.date <= today).reduce((s, d) => s + d.amount, 0);
     const all = source.reduce((s, d) => s + d.amount, 0);
     return { month, all };
   }, [source]);

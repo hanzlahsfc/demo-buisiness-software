@@ -31,7 +31,7 @@ export default function SuppliersPage() {
         const net = derived.balances.get(party.id);
         const payable = net?.payable ?? 0;
         const extra = aging.get(party.id);
-        return { party, payable, oldest: extra?.oldest ?? 0 };
+        return { party, payable, oldest: extra?.oldest ?? 0, hasOpen: Boolean(extra) };
       });
 
     const q = query.trim().toLowerCase();
@@ -44,11 +44,11 @@ export default function SuppliersPage() {
   const totals = useMemo(() => {
     const docs = openDocuments(db, "payable");
     return {
-      payable: docs.reduce((s, d) => s + d.amount, 0),
+      payable: derived.totals.payable,
       overdue: docs.filter((d) => d.days > 30).reduce((s, d) => s + d.amount, 0),
       count: db.parties.filter((p) => p.kind !== "customer").length,
     };
-  }, [db]);
+  }, [db, derived.totals.payable]);
 
   return (
     <>
@@ -65,7 +65,7 @@ export default function SuppliersPage() {
           <div className="tiny muted" style={{ marginTop: 3 }}>You owe this to suppliers</div>
         </Card>
         <Card pad>
-          <div className="kpi-label">Overdue over 30 days</div>
+          <div className="kpi-label">Overdue bills (30+ days)</div>
           <div className="kpi-value" style={{ fontSize: 21 }}>{rs(totals.overdue)}</div>
           <div className="tiny muted" style={{ marginTop: 3 }}>Older unpaid bills</div>
         </Card>
@@ -99,7 +99,7 @@ export default function SuppliersPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ party, payable, oldest }) => {
+                {rows.map(({ party, payable, oldest, hasOpen }) => {
                   const last = db.purchases.filter((p) => p.partyId === party.id).sort((a, b) => b.date.localeCompare(a.date))[0];
                   return (
                     <tr key={party.id}>
@@ -116,7 +116,7 @@ export default function SuppliersPage() {
                       <td className="nowrap hide-sm">{party.creditDays} days</td>
                       <td className="nowrap muted hide-sm">{last ? fmtDate(last.date) : "—"}</td>
                       <td className="right num strong">{rs(payable)}</td>
-                      <td>{payable <= 0.5 ? <Badge tone="green">Clear</Badge> : oldest > 30 ? <Badge tone="red">{oldest}d</Badge> : <Badge tone="amber">{oldest}d</Badge>}</td>
+                      <td>{payable <= 0.5 ? <Badge tone="green">Clear</Badge> : !hasOpen ? <Badge tone="amber">Opening</Badge> : oldest > 30 ? <Badge tone="red">{oldest}d</Badge> : <Badge tone="amber">{oldest}d</Badge>}</td>
                       <td className="right hide-sm">
                         <Link href={`/suppliers/${party.id}`} className="btn sm">Ledger</Link>
                       </td>

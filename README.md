@@ -57,7 +57,7 @@ Every document is converted into double-entry postings by `lib/accounting.ts`:
 
 Party balances, ageing, stock value, profit and the trial balance are all derived from those postings, so they can never go out of sync with the documents.
 
-Stock uses a weighted average cost per item: `(opening value + purchase value) / (opening qty + purchased qty)`.
+Stock uses a weighted average landed cost per item: `(opening value + purchase value after bill discount and freight) / (opening qty + purchased qty)`. That keeps the stock valuation equal to the inventory account in the ledger.
 
 ## Project layout
 

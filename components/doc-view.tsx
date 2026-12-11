@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { docSubtotal, docTotal, round2 } from "@/lib/accounting";
-import { addDays, fmtDate, rs } from "@/lib/format";
+import { addDays, fmtDate, rs, todayISO } from "@/lib/format";
 import { Avatar, Badge, Button, Card, Confirm, Empty, Icon } from "./ui";
 import { PaymentFormModal } from "./forms";
 
@@ -45,7 +45,7 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
       ? (() => {
           const cost = round2(
             doc.lines.reduce(
-              (sum, line) => sum + line.qty * (derived.stocks.get(line.itemId)?.avgCost || line.rate),
+              (sum, line) => sum + line.qty * (derived.stocks.get(line.itemId)?.avgCost ?? line.rate),
               0,
             ),
           );
@@ -54,7 +54,7 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
       : null;
   const title = kind === "sale" ? "Sale invoice" : "Purchase bill";
   const dueDate = party ? addDays(doc.date, party.creditDays) : doc.date;
-  const isOverdue = balance > 0 && dueDate < new Date().toISOString().slice(0, 10);
+  const isOverdue = balance > 0 && dueDate < todayISO();
 
   const remove = () => {
     if (kind === "sale") actions.removeSale(doc.id);

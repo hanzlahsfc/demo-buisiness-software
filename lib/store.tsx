@@ -100,13 +100,95 @@ interface StoreValue {
 
 const StoreContext = createContext<StoreValue | null>(null);
 
+const emptyCompany: Company = {
+  name: "My Business",
+  tagline: "",
+  address: "",
+  city: "",
+  phone: "",
+  email: "",
+  ntn: "",
+  openingCash: 0,
+  openingBank: 0,
+};
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+const normalizeDb = (parsed: unknown): DB | null => {
+  if (!isObject(parsed) || !isObject(parsed.company)) return null;
+  if (!Array.isArray(parsed.parties) || !Array.isArray(parsed.items)) return null;
+
+  const isText = (value: unknown): value is string => typeof value === "string";
+  const isNumber = (value: unknown) => Number.isFinite(Number(value));
+  const partyOk = (row: unknown) =>
+    isObject(row) && isText(row.id) && row.id.length > 0 && (isText(row.name) || isText(row.businessName));
+  const itemOk = (row: unknown) =>
+    isObject(row) && isText(row.id) && row.id.length > 0 && isText(row.name);
+  const lineOk = (row: unknown) =>
+    isObject(row) && isText(row.id) && isText(row.itemId) && isText(row.name) && isNumber(row.qty) && isNumber(row.rate);
+  const docOk = (row: unknown) =>
+    isObject(row) && isText(row.id) && isText(row.number) && isText(row.date) && isText(row.createdAt);
+  const saleOk = (row: unknown) =>
+    docOk(row) &&
+    isText((row as Record<string, unknown>).partyId) &&
+    Array.isArray((row as Record<string, unknown>).lines) &&
+    ((row as Record<string, unknown>).lines as unknown[]).every(lineOk);
+  const moneyDocOk = (row: unknown) =>
+    docOk(row) && isText((row as Record<string, unknown>).partyId) && isNumber((row as Record<string, unknown>).amount);
+  const expenseOk = (row: unknown) =>
+    docOk(row) && isText((row as Record<string, unknown>).category) && isNumber((row as Record<string, unknown>).amount);
+
+  if (!parsed.parties.every(partyOk) || !parsed.items.every(itemOk)) return null;
+  if (!Array.isArray(parsed.sales) && parsed.sales !== undefined) return null;
+  if (!Array.isArray(parsed.purchases) && parsed.purchases !== undefined) return null;
+  if (!Array.isArray(parsed.receipts) && parsed.receipts !== undefined) return null;
+  if (!Array.isArray(parsed.payments) && parsed.payments !== undefined) return null;
+  if (!Array.isArray(parsed.expenses) && parsed.expenses !== undefined) return null;
+  if (Array.isArray(parsed.sales) && !parsed.sales.every(saleOk)) return null;
+  if (Array.isArray(parsed.purchases) && !parsed.purchases.every(saleOk)) return null;
+  if (Array.isArray(parsed.receipts) && !parsed.receipts.every(moneyDocOk)) return null;
+  if (Array.isArray(parsed.payments) && !parsed.payments.every(moneyDocOk)) return null;
+  if (Array.isArray(parsed.expenses) && !parsed.expenses.every(expenseOk)) return null;
+
+  const company = parsed.company as Partial<Company>;
+  const num = (value: unknown) => (Number.isFinite(Number(value)) ? Number(value) : 0);
+
+  return {
+    version: 1,
+    company: {
+      ...emptyCompany,
+      ...company,
+      name: String(company.name || emptyCompany.name),
+      tagline: String(company.tagline ?? ""),
+      address: String(company.address ?? ""),
+      city: String(company.city ?? ""),
+      phone: String(company.phone ?? ""),
+      email: String(company.email ?? ""),
+      ntn: String(company.ntn ?? ""),
+      openingCash: num(company.openingCash),
+      openingBank: num(company.openingBank),
+    },
+    parties: parsed.parties as Party[],
+    items: parsed.items as Item[],
+    sales: (parsed.sales as Sale[] | undefined) ?? [],
+    purchases: (parsed.purchases as Purchase[] | undefined) ?? [],
+    receipts: (parsed.receipts as Receipt[] | undefined) ?? [],
+    payments: (parsed.payments as SupplierPayment[] | undefined) ?? [],
+    expenses: (parsed.expenses as Expense[] | undefined) ?? [],
+  };
+};
+
 const loadInitial = (): DB => {
   if (typeof window === "undefined") return createSeed();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as DB;
-      if (parsed && parsed.version === 1 && Array.isArray(parsed.parties)) return parsed;
+      if (parsed && parsed.version === 1) {
+        const db = normalizeDb(parsed);
+        if (db) return db;
+      }
     }
   } catch {
     /* ignore corrupt storage */
@@ -252,21 +334,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     const importDb = (raw: string) => {
       try {
-        const parsed = JSON.parse(raw) as DB;
-        if (!parsed || !Array.isArray(parsed.parties) || !Array.isArray(parsed.items)) {
+        const parsed: unknown = JSON.parse(raw);
+        const next = normalizeDb(parsed);
+        if (!next) {
           return { ok: false, error: "This file does not look like a backup of this software." };
         }
-        setDb({
-          version: 1,
-          company: parsed.company,
-          parties: parsed.parties,
-          items: parsed.items,
-          sales: parsed.sales || [],
-          purchases: parsed.purchases || [],
-          receipts: parsed.receipts || [],
-          payments: parsed.payments || [],
-          expenses: parsed.expenses || [],
-        });
+        setDb(next);
         return { ok: true };
       } catch {
         return { ok: false, error: "Could not read that file. Please choose a valid JSON backup." };

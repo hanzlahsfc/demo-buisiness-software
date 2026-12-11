@@ -42,11 +42,11 @@ export default function SalesPage() {
   }, [db.sales, partyById, query, filter, today]);
 
   const totals = useMemo(() => {
-    const month = db.sales.filter((s) => s.date >= start);
+    const month = db.sales.filter((s) => s.date >= start && s.date <= today);
     const monthTotal = month.reduce((sum, s) => sum + docTotal(s), 0);
     const outstanding = db.sales.reduce((sum, s) => sum + Math.max(0, docTotal(s) - s.paid), 0);
     return { monthTotal, outstanding, count: month.length };
-  }, [db.sales, start]);
+  }, [db.sales, start, today]);
 
   return (
     <>
@@ -76,7 +76,7 @@ export default function SalesPage() {
         <Card pad>
           <div className="kpi-label">Unpaid invoice value</div>
           <div className="kpi-value" style={{ fontSize: 21 }}>{rs(totals.outstanding)}</div>
-          <div className="tiny muted" style={{ marginTop: 3 }}>Receivable from all customers</div>
+          <div className="tiny muted" style={{ marginTop: 3 }}>Unpaid at invoice level; receipts post to the ledger</div>
         </Card>
         <Card pad>
           <div className="kpi-label">Average invoice</div>

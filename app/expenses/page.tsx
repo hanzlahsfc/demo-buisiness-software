@@ -22,7 +22,7 @@ export default function ExpensesPage() {
   }, [db.expenses, query]);
 
   const stats = useMemo(() => {
-    const month = db.expenses.filter((e) => e.date >= start);
+    const month = db.expenses.filter((e) => e.date >= start && e.date <= today);
     const byCategory = new Map<string, number>();
     for (const e of month) byCategory.set(e.category, (byCategory.get(e.category) || 0) + e.amount);
     const cash = month.filter((e) => e.method === "cash").reduce((s, e) => s + e.amount, 0);

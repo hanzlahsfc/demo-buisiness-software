@@ -77,7 +77,7 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
             All {kind === "sale" ? "invoices" : "bills"}
           </Button>
           <Button icon="print" onClick={() => window.print()}>
-            Print
+            {kind === "sale" ? "Print receipt" : "Print bill"}
           </Button>
           {balance > 0 ? (
             <Button
@@ -94,7 +94,8 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
         </div>
       </div>
 
-      <Card className="invoice">
+      <style>{`@media print { @page { size: 80mm auto; margin: 3mm; } }`}</style>
+      <Card className="invoice invoice-receipt">
         <div className="invoice-top">
           <div>
             <div className="invoice-brand">

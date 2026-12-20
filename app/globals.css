@@ -786,4 +786,51 @@ button, .btn, input, select, textarea, a { touch-action: manipulation; }
   .invoice-foot { flex-wrap: nowrap; gap: 24px; }
   .invoice-note { max-width: 52%; }
   .invoice-totals { width: 300px; flex: none; margin-left: auto; }
+
+  /* 80mm thermal receipt for sales invoices and purchase bills */
+  .invoice-receipt {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .invoice-receipt .invoice-top { display: block; }
+  .invoice-receipt .invoice-brand { gap: 7px; }
+  .invoice-receipt .invoice-brand strong { font-size: 13px; }
+  .invoice-receipt .invoice-brand span { font-size: 9.5px; }
+  .invoice-receipt .brand-mark { width: 30px; height: 30px; border-radius: 8px; font-size: 11px; }
+  .invoice-receipt .invoice-addr { font-size: 9.5px; margin-top: 6px; line-height: 1.45; }
+  .invoice-receipt .invoice-title { text-align: left; width: 100%; margin-top: 8px; }
+  .invoice-receipt .invoice-title h3 { font-size: 14px; margin-bottom: 4px; }
+  .invoice-receipt .invoice-meta { font-size: 9.5px; gap: 1px; }
+  .invoice-receipt .invoice-meta em { width: 48px; }
+  .invoice-receipt .invoice-meta span { white-space: normal; }
+  .invoice-receipt .invoice-parties { display: block; padding: 7px 0; margin: 8px 0; }
+  .invoice-receipt .invoice-parties > div + div { margin-top: 6px; text-align: left; }
+  .invoice-receipt .invoice-parties .avatar { width: 26px; height: 26px; font-size: 10px; }
+  .invoice-receipt .invoice-table { width: 100%; table-layout: fixed; font-size: 9.5px; }
+  .invoice-receipt .invoice-table th,
+  .invoice-receipt .invoice-table td { padding: 3px 2px; white-space: normal; vertical-align: top; }
+  .invoice-receipt .invoice-table th:first-child,
+  .invoice-receipt .invoice-table td:first-child { display: none; }
+  .invoice-receipt .invoice-table th:nth-child(2),
+  .invoice-receipt .invoice-table td:nth-child(2) { width: 40%; }
+  .invoice-receipt .invoice-table th:nth-child(3),
+  .invoice-receipt .invoice-table td:nth-child(3) { width: 14%; }
+  .invoice-receipt .invoice-table th:nth-child(4),
+  .invoice-receipt .invoice-table td:nth-child(4) { width: 20%; }
+  .invoice-receipt .invoice-table th:nth-child(5),
+  .invoice-receipt .invoice-table td:nth-child(5) { width: 26%; }
+  .invoice-receipt .invoice-table th:nth-child(n+3),
+  .invoice-receipt .invoice-table td:nth-child(n+3) { text-align: right; }
+  .invoice-receipt .table-wrap { overflow: visible !important; }
+  .invoice-receipt .invoice-foot { display: block; margin-top: 10px; }
+  .invoice-receipt .invoice-note { max-width: 100%; font-size: 9.5px; }
+  .invoice-receipt .invoice-totals { width: 100% !important; max-width: 100% !important; margin: 8px 0 0 !important; }
+  .invoice-receipt .stat-line { font-size: 10px; padding: 2px 0; }
+  .invoice-receipt .stat-line.big { font-size: 12px; }
+  .invoice-receipt .signature { display: none; }
+  .invoice-receipt .badge { font-size: 9px; padding: 2px 6px; }
 }

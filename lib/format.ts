@@ -33,7 +33,7 @@ export const fmtDate = (iso: string, style: "short" | "long" = "short") => {
   if (style === "long") {
     return d.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
   }
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "2-digit" });
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 };
 
 export const daysBetween = (a: string, b: string) => {

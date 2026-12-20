@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useStore } from "@/lib/store";
@@ -19,6 +19,16 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
     if (kind === "sale") return db.sales.find((s) => s.id === id);
     return db.purchases.find((p) => p.id === id);
   }, [db.sales, db.purchases, id, kind]);
+
+  const docId = doc?.id;
+  useEffect(() => {
+    if (!docId || typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("print") !== "1") return;
+    window.history.replaceState(null, "", window.location.pathname);
+    const timer = window.setTimeout(() => window.print(), 450);
+    return () => window.clearTimeout(timer);
+  }, [docId]);
 
   if (!doc) {
     return (
@@ -73,7 +83,7 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
         </div>
         <div className="spacer" />
         <div className="row wrap">
-          <Button icon="chevronRight" onClick={() => router.push(kind === "sale" ? "/sales" : "/purchases")}>
+          <Button icon="chevronLeft" onClick={() => router.push(kind === "sale" ? "/sales" : "/purchases")}>
             All {kind === "sale" ? "invoices" : "bills"}
           </Button>
           <Button icon="print" onClick={() => window.print()}>
@@ -132,7 +142,6 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
         <div className="invoice-top">
           <div>
             <div className="invoice-brand">
-              <span className="brand-mark">BG</span>
               <div>
                 <strong>{db.company.name}</strong>
                 <span>{db.company.tagline}</span>

@@ -187,7 +187,12 @@ const loadInitial = (): DB => {
       const parsed = JSON.parse(raw) as DB;
       if (parsed && parsed.version === 1) {
         const db = normalizeDb(parsed);
-        if (db) return db;
+        if (db) {
+          if (db.company.tagline === "Wholesale Grocery & General Store") {
+            db.company.tagline = "Retail Grocery & General Store";
+          }
+          return db;
+        }
       }
     }
   } catch {

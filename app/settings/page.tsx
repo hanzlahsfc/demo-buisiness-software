@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
@@ -163,7 +163,7 @@ export default function SettingsPage() {
           </Card>
 
           <Card>
-            <CardHead title="Demo data" sub="Reset to the sample wholesale business" />
+            <CardHead title="Demo data" sub="Reset to the sample retail business" />
             <div className="card-body">
               <p className="small muted" style={{ marginBottom: 10 }}>
                 This replaces everything on this device with fresh sample customers, suppliers, items, invoices, bills and expenses.
@@ -194,7 +194,7 @@ export default function SettingsPage() {
         onClose={() => setResetOpen(false)}
         onConfirm={() => actions.resetDemo()}
         title="Reset to demo data?"
-        message="All invoices, bills, ledgers and expenses on this device will be replaced with the sample wholesale business. Download a backup first if you need it."
+        message="All invoices, bills, ledgers and expenses on this device will be replaced with the sample retail business. Download a backup first if you need it."
         confirmLabel="Reset everything"
       />
     </>

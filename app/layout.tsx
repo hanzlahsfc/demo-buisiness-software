@@ -5,7 +5,7 @@ import Providers from "./providers";
 export const metadata: Metadata = {
   title: "Bismillah Business Suite",
   description:
-    "Wholesale business software for sales, purchases, stock, customer and supplier ledgers, receivables, payables, expenses and accounts.",
+    "Retail business software for sales, purchases, stock, customer and supplier ledgers, receivables, payables, expenses and accounts.",
 };
 
 export const viewport: Viewport = {

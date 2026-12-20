@@ -1,6 +1,6 @@
-# Bismillah Business Suite
+﻿# Bismillah Business Suite
 
-A complete, mobile-first business account book for a wholesaler or general store. Sales, purchases, customers, suppliers, stock, receivables, payables, expenses and full double-entry accounts, all from one set of simple entries.
+A complete, mobile-first business account book for a retailer or general store. Sales, purchases, customers, suppliers, stock, receivables, payables, expenses and full double-entry accounts, all from one set of simple entries.
 
 Built with Next.js 16 (App Router), React 19 and TypeScript. No database or server is required: data lives in the browser and can be backed up or restored as JSON.
 
@@ -31,7 +31,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-The app starts with a realistic sample wholesale business (18 items, 10 customers, 6 suppliers, 78 invoices, 30 purchase bills, receipts, payments and 34 expenses) so every screen has something to show. Use **Settings → Reset demo data** at any time.
+The app starts with a realistic sample retail business (18 items, 10 customers, 6 suppliers, 78 invoices, 30 purchase bills, receipts, payments and 34 expenses) so every screen has something to show. Use **Settings → Reset demo data** at any time.
 
 ```bash
 npm run build
@@ -66,7 +66,7 @@ app/                 pages (dashboard, sales, purchases, parties, items, receipt
                      payments, expenses, accounts, reports, settings)
 components/          shell, UI kit, document editor, document view, party account, forms
 lib/accounting.ts    postings, balances, ledgers, ageing, profit and loss
-lib/seed.ts          sample wholesale business
+lib/seed.ts          sample retail business
 lib/store.tsx        state, actions and browser persistence
 lib/types.ts         data model
 ```

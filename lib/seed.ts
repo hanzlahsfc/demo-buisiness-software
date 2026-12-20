@@ -274,7 +274,7 @@ export function createSeed(): DB {
     version: 1,
     company: {
       name: "Bismillah G. Traders",
-      tagline: "Wholesale Grocery & General Store",
+      tagline: "Retail Grocery & General Store",
       address: "Shop 14, Sabzi Mandi Road",
       city: "Lahore",
       phone: "+92 300 1234567",

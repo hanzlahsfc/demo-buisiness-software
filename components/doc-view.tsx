@@ -94,7 +94,40 @@ export default function DocView({ kind, id }: { kind: "sale" | "purchase"; id: s
         </div>
       </div>
 
-      <style>{`@media print { @page { size: 80mm auto; margin: 3mm; } }`}</style>
+      <style>{`@media print { @page { size: 80mm auto; margin: 0; } }`}</style>
+      <div className="thermal-receipt-print" aria-hidden="true">
+        <div className="tr-center tr-shop">
+          <strong>{db.company.name}</strong>
+          {db.company.tagline ? <div>{db.company.tagline}</div> : null}
+          <div>{db.company.address}, {db.company.city}</div>
+          <div>{db.company.phone}{db.company.ntn ? ` | NTN ${db.company.ntn}` : ""}</div>
+        </div>
+        <div className="tr-rule" />
+        <div className="tr-row"><span>{title} {doc.number}</span><span>{fmtDate(doc.date)}</span></div>
+        <div className="tr-row"><span>{kind === "sale" ? "Customer" : "Supplier"}: {party?.businessName || party?.name || "-"}</span></div>
+        {party?.phone ? <div className="tr-row"><span>{party.phone}</span></div> : null}
+        <div className="tr-rule tr-dashed" />
+        {doc.lines.map((line) => (
+          <div key={line.id} className="tr-item">
+            <div className="tr-item-name">{line.name}</div>
+            <div className="tr-row">
+              <span>{line.qty} x {rs(line.rate)}</span>
+              <span>{rs(line.qty * line.rate)}</span>
+            </div>
+          </div>
+        ))}
+        <div className="tr-rule tr-dashed" />
+        <div className="tr-row"><span>Subtotal</span><span>{rs(subtotal)}</span></div>
+        {doc.discount ? <div className="tr-row"><span>Discount</span><span>-{rs(doc.discount)}</span></div> : null}
+        {doc.charges ? <div className="tr-row"><span>Freight / other</span><span>{rs(doc.charges)}</span></div> : null}
+        <div className="tr-row tr-total"><span>TOTAL</span><span>{rs(total)}</span></div>
+        <div className="tr-row"><span>{kind === "sale" ? "Received" : "Paid"}</span><span>{rs(doc.paid)}</span></div>
+        {balance > 0 ? <div className="tr-row"><span>Balance</span><span>{rs(balance)}</span></div> : null}
+        {doc.note ? <div className="tr-note">Note: {doc.note}</div> : null}
+        <div className="tr-rule tr-dashed" />
+        <div className="tr-center tr-thanks">Thank you!</div>
+        <div className="tr-center tr-credit">Powered by Cemzlah</div>
+      </div>
       <Card className="invoice invoice-receipt">
         <div className="invoice-top">
           <div>

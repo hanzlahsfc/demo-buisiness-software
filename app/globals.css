@@ -453,9 +453,12 @@ table.tbl.compact th { padding: 8px 10px; }
 
 .kbd { font-size: 10.5px; padding: 1px 5px; border-radius: 5px; background: var(--surface-3); border: 1px solid var(--line-strong); color: var(--muted); }
 
+@page thermal-receipt { size: 80mm auto; margin: 0; }
+
 /* ---------------- print ---------------- */
 
 .print-only { display: none; }
+.thermal-receipt-print { display: none; page: thermal-receipt; }
 
 @media print {
   body { background: #fff; font-size: 12px; }
@@ -787,50 +790,32 @@ button, .btn, input, select, textarea, a { touch-action: manipulation; }
   .invoice-note { max-width: 52%; }
   .invoice-totals { width: 300px; flex: none; margin-left: auto; }
 
-  /* 80mm thermal receipt for sales invoices and purchase bills */
-  .invoice-receipt {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
+  /* 80mm thermal receipt output */
+  .invoice-receipt { display: none !important; }
+  .thermal-receipt-print {
+    display: block;
+    width: 80mm;
+    max-width: 80mm;
+    margin: 0;
+    padding: 2mm 3mm;
+    color: #000;
+    background: #fff;
+    font-family: "Courier New", Courier, monospace;
     font-size: 10.5px;
     line-height: 1.35;
+    page: thermal-receipt;
   }
-  .invoice-receipt .invoice-top { display: block; }
-  .invoice-receipt .invoice-brand { gap: 7px; }
-  .invoice-receipt .invoice-brand strong { font-size: 13px; }
-  .invoice-receipt .invoice-brand span { font-size: 9.5px; }
-  .invoice-receipt .brand-mark { width: 30px; height: 30px; border-radius: 8px; font-size: 11px; }
-  .invoice-receipt .invoice-addr { font-size: 9.5px; margin-top: 6px; line-height: 1.45; }
-  .invoice-receipt .invoice-title { text-align: left; width: 100%; margin-top: 8px; }
-  .invoice-receipt .invoice-title h3 { font-size: 14px; margin-bottom: 4px; }
-  .invoice-receipt .invoice-meta { font-size: 9.5px; gap: 1px; }
-  .invoice-receipt .invoice-meta em { width: 48px; }
-  .invoice-receipt .invoice-meta span { white-space: normal; }
-  .invoice-receipt .invoice-parties { display: block; padding: 7px 0; margin: 8px 0; }
-  .invoice-receipt .invoice-parties > div + div { margin-top: 6px; text-align: left; }
-  .invoice-receipt .invoice-parties .avatar { width: 26px; height: 26px; font-size: 10px; }
-  .invoice-receipt .invoice-table { width: 100%; table-layout: fixed; font-size: 9.5px; }
-  .invoice-receipt .invoice-table th,
-  .invoice-receipt .invoice-table td { padding: 3px 2px; white-space: normal; vertical-align: top; }
-  .invoice-receipt .invoice-table th:first-child,
-  .invoice-receipt .invoice-table td:first-child { display: none; }
-  .invoice-receipt .invoice-table th:nth-child(2),
-  .invoice-receipt .invoice-table td:nth-child(2) { width: 40%; }
-  .invoice-receipt .invoice-table th:nth-child(3),
-  .invoice-receipt .invoice-table td:nth-child(3) { width: 14%; }
-  .invoice-receipt .invoice-table th:nth-child(4),
-  .invoice-receipt .invoice-table td:nth-child(4) { width: 20%; }
-  .invoice-receipt .invoice-table th:nth-child(5),
-  .invoice-receipt .invoice-table td:nth-child(5) { width: 26%; }
-  .invoice-receipt .invoice-table th:nth-child(n+3),
-  .invoice-receipt .invoice-table td:nth-child(n+3) { text-align: right; }
-  .invoice-receipt .table-wrap { overflow: visible !important; }
-  .invoice-receipt .invoice-foot { display: block; margin-top: 10px; }
-  .invoice-receipt .invoice-note { max-width: 100%; font-size: 9.5px; }
-  .invoice-receipt .invoice-totals { width: 100% !important; max-width: 100% !important; margin: 8px 0 0 !important; }
-  .invoice-receipt .stat-line { font-size: 10px; padding: 2px 0; }
-  .invoice-receipt .stat-line.big { font-size: 12px; }
-  .invoice-receipt .signature { display: none; }
-  .invoice-receipt .badge { font-size: 9px; padding: 2px 6px; }
+  .thermal-receipt-print .tr-center { text-align: center; }
+  .thermal-receipt-print .tr-shop strong { display: block; font-size: 15px; letter-spacing: 0.02em; }
+  .thermal-receipt-print .tr-shop div { font-size: 9.5px; line-height: 1.35; }
+  .thermal-receipt-print .tr-row { display: flex; justify-content: space-between; gap: 8px; }
+  .thermal-receipt-print .tr-row span:last-child { text-align: right; white-space: nowrap; }
+  .thermal-receipt-print .tr-rule { border-top: 1px solid #000; margin: 5px 0; }
+  .thermal-receipt-print .tr-dashed { border-top-style: dashed; }
+  .thermal-receipt-print .tr-item { margin: 3px 0; }
+  .thermal-receipt-print .tr-item-name { font-weight: 700; }
+  .thermal-receipt-print .tr-total { font-size: 14px; font-weight: 700; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 4px 0; margin: 4px 0; }
+  .thermal-receipt-print .tr-note { margin: 4px 0; font-size: 9.5px; }
+  .thermal-receipt-print .tr-thanks { margin-top: 6px; font-weight: 700; }
+  .thermal-receipt-print .tr-credit { font-size: 8.5px; margin-top: 2px; }
 }
